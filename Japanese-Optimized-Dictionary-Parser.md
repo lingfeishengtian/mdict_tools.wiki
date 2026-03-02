@@ -1,6 +1,6 @@
 The Japanese language is a very unique language, namely due to the fact that it uses 3 writing systems heavily influenced by historical reasons. The three scripts it uses are: Kanji, Hiragana, and Katakana. Kanji is a logographic script of Chinese origin that represents meaning while the latter two are syllabaries that represent sound. In modern day Japanese, these scripts are mixed in a single sentence.
 
-I highly recommend reading about (Mdict Files)[https://github.com/zhansliu/writemdict/blob/master/fileformat.md] first before continuing for a broader context, but I try to explain concepts without prior understanding of Mdict files.
+I highly recommend reading about [Mdict Files](https://github.com/zhansliu/writemdict/blob/master/fileformat.md) first before continuing for a broader context, but I try to explain concepts without prior understanding of Mdict files.
 
 Due to their unique writing system, a single word can often be written in multiple ways. It could depend on context, nuance, style, or historical reasons.
 
@@ -50,7 +50,7 @@ In an Mdict file, we are unable to figure out the list of readings from a key se
 
 - Coming soon more math!
 
-The solution to this lies in the new optimized format that this package brings. The expensive task of mapping the keys that have the same records is done once and stored on disk in an extremely efficient compressed format using `fst maps` which are finite state machine representations of sets and maps. Furthermore, another section is added (uncompressed) that stores the list of readings. So we can think of the new format as SearchKey -> Readings List -> Record. This makes searching for a key and their readings `O(log K)` (fst decompression is so light that we can amortize it to `O(1)`).
+The solution to this lies in the new optimized format that this package brings. The expensive task of mapping the keys that have the same records is done once and stored on disk in an extremely efficient compressed format using `fst maps` which are finite state machine representations of sets and maps. Furthermore, another section is added (uncompressed) that stores the list of readings. So we can think of the new format as SearchKey -> Readings List -> Record. This makes searching for a key and their readings `O(len(search_query))` (fst decompression is so light that we can amortize it to `O(1)`, [read more about this Big O calculation](https://docs.rs/fst/latest/fst/index.html)).
 
 The downside is storage on disk cost. This will add around `O(K * len_str)` of storage which in application added 10MB to the dictionary size (from 35MB to 45MB).
 
