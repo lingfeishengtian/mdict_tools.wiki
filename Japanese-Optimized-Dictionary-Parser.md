@@ -44,9 +44,17 @@ The records section contains compressed blocks of records. To obtain a record, i
 
 # Orthographic Normalization Problem
 
-Taking the わかる (wakaru) example from above, each unique reading of the word must be able to be searched and result to the same dictionary record. Furthermore, learners should be able to look at the search results and instantly see all the readings for a certain word[*].
+Taking the わかる (wakaru) example from above, each unique reading of the word must be able to be searched and result to the same dictionary record. Furthermore, learners should be able to look at the search results and instantly see all the readings for a certain word[^1].
 
-In an Mdict file, we are unable to figure out the list of readings from a key search. One can view the Mdict file such as SearchKey -> Record. There is no in between to tell us what the list of readings are. We could loop every single key and figure out which keys overlap, but this would be `O(K * UC(block))`^[1]. If we were to do a prefix search query, this would be `O(SR * K * UC(block))` (although one could probably utilize caching to bring this back down to `O(log K)` with an insanely large RAM cost). This is unacceptable in scenarios where we need instantaneous results.
+
+> [!NOTE]
+> There are many reasons why a reader may read a reading and not initially understand the meaning until after seeing the other readings. For example: Seeing an uncommon reading such as 判る may be daunting to a learner (or even native), but after seeing the more common reading 分かる would instantly help the reader understand the word without reading the definition.
+
+
+In an Mdict file, we are unable to figure out the list of readings from a key search. One can view the Mdict file such as SearchKey -> Record. There is no in between to tell us what the list of readings are. We could loop every single key and figure out which keys overlap, but this would be `O(K * UC(block))`[^2]. If we were to do a prefix search query, this would be `O(SR * K * UC(block))` (although one could probably utilize caching to bring this back down to `O(log K)` with an insanely large RAM cost). This is unacceptable in scenarios where we need instantaneous results.
+
+> [!TIP]
+> Read [Mdict Analysis](#mdict-big-o-analysis-deatils) for initial explanation. Worst case scenario, each block contains one key, every single block would need decompression to figure out which keys link to the same canonical record.
 
 In other words, Mdict's KeySeciton is a forward-only map $f: K \to R$
 
@@ -57,10 +65,6 @@ f^{-1}(r) = \{ k \in K \mid f(k) = r \}
 $$
 
 would cost `O(K * UC(block))` to compute since we would have to loop through every single key multiplying decompression costs.
-
-[*]: There are many reasons why a reader may read a reading and not initially understand the meaning until after seeing the other readings. For example: Seeing an uncommon reading such as 判る may be daunting to a learner (or even native), but after seeing the more common reading 分かる would instantly help the reader understand the word without reading the definition.
-
-[1]: Read [Mdict Analysis](#mdict-big-o-analysis-deatils) for initial explanation. Worst case scenario, each block contains one key, every single block would need decompression to figure out which keys link to the same canonical record.
 
 # FST Map Solution
 
