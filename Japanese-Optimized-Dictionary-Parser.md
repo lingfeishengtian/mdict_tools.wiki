@@ -38,7 +38,7 @@ The header provides basic information like metadata, versioning, etc.
 
 The key section provides a compressed and fast index for searching the records. To search for a record, it takes `O(log K + UC(key_block))` (more details below)
 
-The records section contains compressed blocks of records. To obtain a record, it takes `O(log R + UC(record_block))`
+The records section contains compressed blocks of records. To obtain a record, it takes `O(log R + UC(record_block))`. However, I will be mostly focusing on key section, I will ignore the time complexity to obtain a record for simplicity.
 
 **An important note: Decompression is extremely expensive**
 
@@ -81,7 +81,13 @@ flowchart TD
 
 ```
 
-The downside is storage on disk cost. This will add around `O(K * len_str)` of storage for the ReadingsList which in application added 10MB to the Jitendex dictionary size (from 35MB to 45MB).
+The downside is storage on disk cost. Assuming $L$ is the average key length:
+
+$$
+\sum_{i=1}^{K} |key_i| \sim O(K \cdot L)
+$$
+
+This will add around, in application, added 10MB to the Jitendex dictionary size (from 35MB to 45MB).
 
 # Mdict Big O Analysis Details
 
@@ -139,3 +145,23 @@ flowchart TD
     F -- No --> K
 
 ```
+
+## Extra Section: Improvement Calculations Including Record Retrieval
+
+Using a finite state transducer (FST):
+
+- Surface key → canonical ID lookup: $O(|q|)$, where $|q|$ is the length of the query.
+- Retrieve readings list: $O(1)$
+- Retrieve record: $`O(\log R + UC(\text{record\_block}))`$
+
+Total cost:
+
+$`
+T_{\text{FST}} = O(|q| + \log R + UC(\text{record\_block}))
+`$
+
+Compare to MDict-only:
+
+$`
+O(K \cdot UC(\text{key\_block}) + \log R + UC(\text{record\_block}))
+`$
